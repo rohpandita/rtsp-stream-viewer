@@ -23,3 +23,6 @@ Thumbs.db
 
 # Render build output (downloaded binaries, built server)
 .render/
+
+# Vercel CLI link
+.vercel/
