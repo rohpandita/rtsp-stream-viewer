@@ -14,3 +14,7 @@ services:
         value: "12"
       - key: STREAM_MAX_HEIGHT
         value: "540"
+      # Browsers may call the API / open WebSockets only from the Vercel UI
+      # (the service's own URL is always allowed).
+      - key: ALLOWED_ORIGINS
+        value: https://vantage-rtsp-viewer.vercel.app
