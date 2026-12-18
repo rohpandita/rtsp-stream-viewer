@@ -13,6 +13,8 @@ video wall, with play/pause, focus and fullscreen views, snapshots and self-heal
 ![FFmpeg](https://img.shields.io/badge/FFmpeg-RTSP%20%E2%86%92%20MJPEG-007808?logo=ffmpeg&logoColor=white)
 ![WebSockets](https://img.shields.io/badge/Transport-WebSockets-informational)
 
+[Quick start](#quick-start) · [Architecture](#architecture) · [Deployment](#deployment) · [Author](#author)
+
 ![Vantage video wall with four live cameras](docs/screenshot.jpg)
 
 </div>
@@ -40,6 +42,7 @@ video wall, with play/pause, focus and fullscreen views, snapshots and self-heal
 17. [Troubleshooting](#troubleshooting)
 18. [Limitations & roadmap](#limitations--roadmap)
 19. [Requirements checklist](#requirements-checklist)
+20. [Author](#author)
 
 ---
 
@@ -679,3 +682,13 @@ Roadmap, in order:
 | UI/UX | Dark/light theme, responsive, keyboard shortcuts, toasts, undo, skeletons, accessibility |
 | Performance with multiple streams | Shared workers, latest-frame-wins, off-screen/hidden pausing, idle shutdown |
 | Architecture & scalability | [Architecture](#architecture), [Design decisions](#design-decisions--trade-offs), [Roadmap](#limitations--roadmap) |
+
+---
+
+## Author
+
+Built by **Rohit Pandita**, full stack developer with an M.S. in Cyber Security.
+
+- Portfolio: <https://rohitpandita.vercel.app/projects>
+- LinkedIn: <https://www.linkedin.com/in/rohpandita>
+- GitHub: [@rohpandita](https://github.com/rohpandita)
