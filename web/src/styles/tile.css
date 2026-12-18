@@ -1,0 +1,545 @@
+/* ───────────────────────── Stream tile ───────────────────────── */
+.tile {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--tile-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  container-type: inline-size;
+  isolation: isolate;
+  animation: tile-in 0.35s var(--ease) both;
+  transition: box-shadow 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease),
+    opacity 0.2s;
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+.tile:hover {
+  border-color: var(--border-strong);
+}
+
+.tile.is-selected {
+  border-color: transparent;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--accent-soft), var(--shadow);
+}
+
+.tile.is-dragging {
+  opacity: 0.4;
+  transform: scale(0.98);
+}
+
+.tile.is-drop-target {
+  box-shadow: 0 0 0 2px var(--accent-2), 0 0 0 7px color-mix(in srgb, var(--accent-2) 18%, transparent);
+}
+
+.tile-placeholder {
+  animation: none;
+}
+
+/* Media layer */
+.tile-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.tile-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease), filter 0.3s var(--ease);
+}
+
+.tile.has-frame .tile-canvas {
+  opacity: 1;
+}
+
+.tile.phase-paused .tile-canvas,
+.tile.phase-reconnecting .tile-canvas,
+.tile.phase-offline .tile-canvas,
+.tile.phase-stalled .tile-canvas {
+  filter: saturate(0.4) brightness(0.55);
+}
+
+.tile.phase-error .tile-canvas {
+  filter: grayscale(1) brightness(0.3) blur(2px);
+}
+
+.tile-skeleton {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.045) 50%, transparent 70%) 0 0 / 250% 100%,
+    radial-gradient(circle at 50% 45%, rgba(140, 158, 255, 0.08), transparent 60%);
+  animation: shimmer 1.8s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 125% 0, 0 0;
+  }
+  to {
+    background-position: -125% 0, 0 0;
+  }
+}
+
+.tile-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 26%, transparent 66%, rgba(0, 0, 0, 0.6) 100%);
+  opacity: 0.65;
+  transition: opacity 0.2s var(--ease);
+}
+
+.tile:hover .tile-vignette,
+.tile:focus-within .tile-vignette {
+  opacity: 1;
+}
+
+/* Header */
+.tile-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 0 6px;
+  color: #fff;
+}
+
+.tile-grip {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 26px;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s, background 0.15s;
+}
+
+.tile:hover .tile-grip,
+.tile-grip:focus-visible {
+  opacity: 1;
+}
+
+.tile-grip:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tile-grip:active {
+  cursor: grabbing;
+}
+
+/* Status badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px 0 8px;
+  border-radius: 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  flex: none;
+  color: #fff;
+  background: rgba(10, 12, 18, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge-live {
+  background: color-mix(in srgb, var(--live) 88%, transparent);
+  border-color: transparent;
+}
+
+.badge-live .badge-dot {
+  background: #fff;
+  animation: blink 1.6s ease-in-out infinite;
+}
+
+.badge-clock {
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 0.85;
+  font-size: 10.5px;
+  padding-left: 6px;
+  border-left: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.badge-connecting,
+.badge-reconnecting,
+.badge-stalled {
+  color: var(--warn);
+}
+
+.badge-connecting .badge-dot,
+.badge-reconnecting .badge-dot,
+.badge-stalled .badge-dot {
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+.badge-error {
+  color: #ffb4ba;
+  background: color-mix(in srgb, var(--danger) 26%, rgba(10, 12, 18, 0.7));
+}
+
+.badge-paused,
+.badge-offline {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Name */
+.tile-name {
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 13.5px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  transition: background 0.15s;
+}
+
+button.tile-name:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tile-index {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.tile-name-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-name-edit {
+  flex: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+button.tile-name:hover .tile-name-edit {
+  opacity: 0.7;
+}
+
+.tile-name.editing {
+  background: rgba(10, 12, 18, 0.8);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.tile-name.editing input {
+  width: 180px;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Stats (live inside the control bar) */
+.tile-stats {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 550;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(10, 12, 18, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  white-space: nowrap;
+}
+
+/* Controls */
+.tile-controls {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--glass);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px) saturate(1.3);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
+}
+
+.tile:hover .tile-controls,
+.tile:focus-within .tile-controls,
+.tile.phase-paused .tile-controls {
+  opacity: 1;
+  transform: none;
+}
+
+.tile-controls .spacer {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 6px;
+}
+
+.tile-controls .chip {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: none;
+}
+
+.tile-controls .icon-btn {
+  width: 32px;
+  height: 32px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.tile-controls .icon-btn:hover:not(:disabled) {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.tile-controls .icon-btn.danger:hover:not(:disabled) {
+  color: #ff9aa2;
+  background: rgba(248, 113, 122, 0.18);
+}
+
+.tile-controls .primary-control {
+  color: #fff;
+}
+
+@media (hover: none) {
+  .tile-controls,
+  .tile-grip {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Overlays */
+.tile-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 44px 18px 56px;
+  text-align: center;
+  color: #fff;
+  pointer-events: none;
+}
+
+.tile-overlay > * {
+  pointer-events: auto;
+}
+
+.tile-overlay.is-dim {
+  background: rgba(5, 7, 11, 0.25);
+}
+
+.overlay-connecting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+}
+
+.overlay-title {
+  font-weight: 650;
+  font-size: 14px;
+}
+
+.overlay-url {
+  max-width: min(420px, 90cqw);
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.5);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.overlay-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 550;
+  background: rgba(10, 12, 18, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  max-width: 100%;
+}
+
+.overlay-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 340px;
+}
+
+.overlay-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  margin-bottom: 4px;
+}
+
+.overlay-icon.danger {
+  color: #ff9aa2;
+  background: rgba(248, 113, 122, 0.16);
+  border: 1px solid rgba(248, 113, 122, 0.28);
+}
+
+.overlay-text {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.45;
+}
+
+.overlay-meta {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+  margin-bottom: 6px;
+}
+
+.overlay-card .btn {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.overlay-card .btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.big-play {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  color: #fff;
+  padding-left: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.6);
+  transition: transform 0.18s var(--ease), background 0.18s;
+}
+
+.big-play:hover {
+  transform: scale(1.06);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Compact tiles (small grid cells, focus rail) */
+@container (max-width: 420px) {
+  .tile-controls .icon-btn {
+    width: 28px;
+    height: 28px;
+  }
+  .hide-narrow {
+    display: none;
+  }
+  .overlay-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* Medium tiles: keep the error card clear of the hover control bar */
+@container (max-width: 560px) {
+  .overlay-icon {
+    display: none;
+  }
+  .overlay-card {
+    gap: 4px;
+  }
+  .tile-overlay {
+    padding-bottom: 60px;
+  }
+}
+
+@container (max-width: 360px) {
+  .tile-stats {
+    display: none;
+  }
+}
+
+@container (max-width: 300px) {
+  .badge-clock,
+  .tile-index,
+  .overlay-url,
+  .overlay-meta {
+    display: none;
+  }
+  .overlay-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .tile-overlay {
+    padding: 36px 10px 44px;
+  }
+  .overlay-card .btn {
+    display: none;
+  }
+}

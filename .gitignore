@@ -1,0 +1,25 @@
+# Dependencies & builds
+node_modules/
+web/dist/
+server/bin/
+*.exe
+
+# Runtime data
+server/data/
+data/
+
+# Local tooling (MediaMTX download, logs, pid files)
+tools/
+
+# Env & editor
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# Render build output (downloaded binaries, built server)
+.render/

@@ -1,0 +1,16 @@
+# Render Blueprint (no Docker): one native Go web service that serves the UI and the API,
+# runs FFmpeg, and hosts a private MediaMTX with four synthetic test cameras.
+# Render dashboard → New → Blueprint → select this repository.
+services:
+  - type: web
+    name: vantage-rtsp-viewer
+    runtime: go
+    plan: free
+    buildCommand: bash scripts/render-build.sh
+    startCommand: bash scripts/render-start.sh
+    healthCheckPath: /api/health
+    envVars:
+      - key: STREAM_FPS
+        value: "12"
+      - key: STREAM_MAX_HEIGHT
+        value: "540"
